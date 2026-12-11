@@ -1,0 +1,14 @@
+{
+  "grass":    { "id": 0, "name": "Grass",    "color": "#5a9e4b", "walkable": true, "buildable": true },
+  "water":    { "id": 1, "name": "Water",    "color": "#3b6fb6", "walkable": false },
+  "tree":     { "id": 2, "name": "Tree",     "color": "#2c6a2a", "walkable": false, "health": 3,
+                "drops": [{ "item": "wood", "count": 2 }], "becomes": "stump" },
+  "stump":    { "id": 3, "name": "Stump",    "color": "#7a5a3a", "walkable": true,
+                "regrow": { "to": "tree", "ticks": 150 } },
+  "rock":     { "id": 4, "name": "Rock",     "color": "#8d8d8d", "walkable": false, "health": 5,
+                "drops": [{ "item": "stone", "count": 2 }], "becomes": "grass" },
+  "campfire": { "id": 5, "name": "Campfire", "color": "#c0502a", "walkable": false, "light": 4,
+                "fuel": { "start": 100, "max": 400, "burnoutTo": "ash" } },
+  "ash":      { "id": 6, "name": "Ash",      "color": "#5e5a55", "walkable": true, "buildable": true,
+                "regrow": { "to": "grass", "ticks": 200 } }
+}

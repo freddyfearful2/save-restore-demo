@@ -1,0 +1,18 @@
+{
+  "player": {
+    "maxHealth": 10,
+    "moveCooldown": 2,
+    "damage": 1,
+    "inventorySlots": 8,
+    "color": "#f2d24b",
+    "startInventory": [{ "item": "wood", "count": 2 }, { "item": "stone", "count": 3 }]
+  },
+  "npc": {
+    "maxHealth": 2,
+    "color": "#d04a8a",
+    "moveChance": 0.25,
+    "throwChance": 0.02,
+    "throwItem": "stone",
+    "drops": [{ "item": "stone", "count": 1 }]
+  }
+}

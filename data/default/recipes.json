@@ -1,0 +1,6 @@
+{
+  "campfire_kit": {
+    "inputs": [{ "item": "wood", "count": 3 }, { "item": "stone", "count": 1 }],
+    "output": { "item": "campfire_kit", "count": 1 }
+  }
+}

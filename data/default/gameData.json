@@ -1,0 +1,17 @@
+{
+  "title": "Andrew's default world",
+  "world": {
+    "width": 32,
+    "height": 24,
+    "dayLength": 600,
+    "baseTile": "grass",
+    "borderTile": "water",
+    "clearRadius": 2,
+    "scatter": [
+      { "tile": "tree", "chance": 0.12 },
+      { "tile": "rock", "chance": 0.04 },
+      { "tile": "water", "chance": 0.02 }
+    ]
+  },
+  "npcs": { "count": 3, "respawnTicks": 120 }
+}

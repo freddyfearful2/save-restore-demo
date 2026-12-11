@@ -1,0 +1,6 @@
+{
+  "wood":         { "id": 1, "name": "Wood",         "color": "#a0703c", "stack": 20, "fuel": 60 },
+  "stone":        { "id": 2, "name": "Stone",        "color": "#c4c4c4", "stack": 20,
+                    "throwable": { "damage": 1, "range": 6 } },
+  "campfire_kit": { "id": 3, "name": "Campfire kit", "color": "#e07030", "stack": 5, "places": "campfire" }
+}
