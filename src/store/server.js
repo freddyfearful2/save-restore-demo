@@ -204,6 +204,7 @@ export function createServer(db, { now = () => new Date().toISOString() } = {}) 
     const content = await gzip(text);
     const row = {
       owner_account: account, slot, created_at: save.savedAt, tick: save.state.tick,
+      state_hash: sha256(canonicalJSON(save.state)), // same value as stateHash(state)
       data: save.dataSet, raw_size: new TextEncoder().encode(text).length, stored_size: content.length, content,
     };
     db.putSave(row);

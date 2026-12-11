@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Save-restore demo</title>
+  <meta name="description" content="Deterministic save/restore of a whole game sim, and versioned, validated, compressed game data sets per account.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%223%22 fill=%22%232f6b4f%22/%3E%3Crect x=%224%22 y=%224%22 width=%228%22 height=%228%22 fill=%22%23f2d24b%22/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <h1>Save / restore + data sets</h1>
+      <p class="sub">A small grid sim whose content comes entirely from versioned JSON data sets.</p>
+    </div>
+    <div class="acct">
+      <label for="account">Signed in as (simulated)</label>
+      <select id="account"></select>
+      <button id="resetDb" class="ghost" title="Wipe the browser DB and re-seed the demo accounts">Reset demo DB</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="play">
+      <div class="running" id="running">Loading…</div>
+      <div class="canvasWrap"><canvas id="view" width="768" height="512" tabindex="0" aria-label="Game view"></canvas></div>
+      <div class="hud">
+        <div class="hudRow">
+          <span>Tick <b id="hudTick">0</b></span>
+          <span>Day <b id="hudDay">0</b></span>
+          <span>Time <b id="hudTime">—</b></span>
+          <span>Health <b id="hudHealth">—</b></span>
+          <span class="mono">State hash <b id="hudHash">—</b></span>
+        </div>
+        <div class="inv" id="inventory"></div>
+        <div class="recipes" id="recipeList"></div>
+        <p class="help"><kbd>WASD</kbd>/<kbd>arrows</kbd> move · <kbd>Space</kbd> chop / mine / hit / add fuel to campfire ·
+          <kbd>1-9</kbd> craft · <kbd>P</kbd> place · <kbd>G</kbd> throw · click the map first to give it focus</p>
+        <div class="row">
+          <button id="pause">Pause</button>
+          <button id="stepBtn" class="ghost">Step 1 tick</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <nav class="tabs" role="tablist">
+        <button role="tab" data-tab="game" aria-selected="true">Game &amp; saves</button>
+        <button role="tab" data-tab="data" aria-selected="false">Data sets</button>
+        <button role="tab" data-tab="storage" aria-selected="false">Storage</button>
+      </nav>
+
+      <!-- GAME -->
+      <div class="tabBody" data-body="game">
+        <h2>New game</h2>
+        <p class="note">A game is pinned to one exact data set version. Editing data later never changes a running game.</p>
+        <div class="grid2">
+          <label>Data set <select id="ngSet"></select></label>
+          <label>Version <select id="ngVersion"></select></label>
+          <label>Seed <input id="ngSeed" type="number" value="12345" min="0" max="4294967295"></label>
+          <div class="end"><button id="ngStart" class="primary">Start game</button></div>
+        </div>
+
+        <h2>Save slots <span class="muted" id="slotOwner"></span></h2>
+        <div class="row">
+          <input id="slotName" value="slot1" maxlength="32" aria-label="Slot name">
+          <button id="saveBtn" class="primary">Save</button>
+          <label class="file ghostBtn">Restore from file…<input id="saveFile" type="file" accept=".json,application/json"></label>
+        </div>
+        <div id="saveMsg" class="msg" hidden></div>
+        <table class="tbl" id="slotTable"><thead><tr><th>Slot</th><th>Tick</th><th>Data version</th><th>Size raw → gz</th><th></th></tr></thead><tbody></tbody></table>
+
+        <h2>Determinism check</h2>
+        <p class="note">Save at tick T → run N ticks → restore the save → run the same N ticks again (same scripted inputs) → compare state hashes.</p>
+        <div class="row">
+          <label class="inline">N <input id="detN" type="number" value="500" min="1" max="20000"></label>
+          <button id="detBtn" class="primary">Run determinism check</button>
+        </div>
+        <div id="detOut" class="msg" hidden></div>
+
+        <details class="raw"><summary>Current save JSON</summary><pre id="saveJson"></pre></details>
+      </div>
+
+      <!-- DATA -->
+      <div class="tabBody" data-body="data" hidden>
+        <h2>Data sets</h2>
+        <ul class="sets" id="setList"></ul>
+
+        <div id="setDetail" hidden>
+          <h2 id="setTitle"></h2>
+          <p class="note" id="setInfo"></p>
+          <div class="row" id="forkRow">
+            <input id="forkName" maxlength="32" aria-label="Name for your fork">
+            <button id="forkBtn">Fork into my account</button>
+          </div>
+
+          <h3>History</h3>
+          <p class="note">Pick A and B to diff. Each version is an immutable snapshot identified by a hash.</p>
+          <table class="tbl" id="histTable"><thead><tr><th>A</th><th>B</th><th>Version</th><th>By</th><th>When</th><th>Message</th><th></th></tr></thead><tbody></tbody></table>
+          <div class="row"><button id="diffBtn">Diff A → B</button></div>
+          <div id="diffOut" hidden></div>
+
+          <h3>Edit <span class="muted" id="editBase"></span></h3>
+          <div class="fileTabs" id="fileTabs"></div>
+          <textarea id="editor" spellcheck="false" aria-label="JSON editor"></textarea>
+          <div class="row">
+            <input id="commitMsg" placeholder="What did you change?" maxlength="200" aria-label="Commit message">
+            <button id="validateBtn">Validate</button>
+            <button id="commitBtn" class="primary">Save as new version</button>
+            <button id="discardBtn" class="ghost">Discard edits</button>
+          </div>
+          <div id="valOut" class="msg" hidden></div>
+        </div>
+      </div>
+
+      <!-- STORAGE -->
+      <div class="tabBody" data-body="storage" hidden>
+        <h2>Storage &amp; compression</h2>
+        <p class="note">Content-addressed like git: <code>data_files(hash PK, content)</code> stores each distinct file once (gzip),
+          <code>data_versions</code> rows only point at file hashes. A new version stores only the files that changed.</p>
+        <div class="stats" id="stats"></div>
+        <h3>data_files</h3>
+        <table class="tbl" id="filesTable"><thead><tr><th>hash</th><th>raw</th><th>gzip</th><th>ratio</th><th>used by</th></tr></thead><tbody></tbody></table>
+        <h3>data_versions</h3>
+        <table class="tbl" id="versionsTable"><thead><tr><th>id</th><th>owner / set</th><th>parent</th><th>files → hash</th></tr></thead><tbody></tbody></table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">Everything runs in your browser: the "server" and "database" are JS modules backed by localStorage. See the README for the full write-up.</footer>
+
+  <script type="module" src="src/ui/main.js"></script>
+</body>
+</html>
